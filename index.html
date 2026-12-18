@@ -529,7 +529,14 @@
       .move-cell { min-height: 78px; }
       .move-cell strong { font-size: 1.25rem; }
     }
-  </style>
+  .choices{display:flex;gap:10px;flex-wrap:wrap}
+    .choices button{flex:1 0 126px;color:white}
+    #yesBtn{background:#14764d} #noBtn{background:#ae382c}
+    #answerBox{background:#eff6ff;border-color:#3166ae;white-space:normal}
+    #standardAnswer{white-space:pre-line} #answerLabel{color:#235194}
+    #userAnswerPreview:empty{display:none}
+    #taskDialog{overflow-y:auto}
+    </style>
 </head>
 <body>
   <main class="app">
@@ -547,11 +554,11 @@
       <div class="card rules">
         <h2>Cách chơi</h2>
         <ol>
-          <li>Chơi từ 2 đến 4 học viên. Nhập tên rồi nhấn <b>Bắt đầu</b>.</li>
+          <li>Chơi từ 2 đến 4 học viên. Nhập tên rồi nhấn <b>Spiel starten</b>.</li>
           <li>Đến lượt, nhấn <b>Tung xúc xắc</b>. Quân cờ tự di chuyển.</li>
-          <li>Học viên trả lời bằng miệng, sau đó nhập câu trả lời vào ô trống.</li>
-          <li>Nhấn <b>Antwort prüfen</b>. Hệ thống tự động đánh giá câu trả lời là đúng hoặc chưa đúng.</li>
-          <li>Nếu chưa đúng, quân cờ lùi 1 ô. Người đầu tiên hoàn thành ô cuối thắng.</li>
+          <li>Trả lời bằng miệng hoặc nhập câu trả lời. Nhấn <b>Xem đáp án</b> rồi tự chọn <b>Đúng</b> hoặc <b>Chưa đúng</b>.</li>
+          <li>Đúng được 1 điểm và giữ ô. Chưa đúng thì lùi về ô trống gần nhất. Ai trả lời đúng ở ô cuối trước sẽ thắng.</li>
+          <li>Nếu ô đích đã có người, xúc xắc tự tung lại. Chỉ vạch xuất phát được dùng chung.</li>
         </ol>
         <div class="note">Cách viết thay thế: ä = ae · ü = ue · ö = oe · ß = ss<br>Hai ô có biểu tượng xúc xắc là ô đặc biệt: người chơi được tung thêm một lần.</div>
       </div>
@@ -610,10 +617,10 @@
           <div class="vi-note" id="viNote"></div>
         </details>
         <label for="studentAnswer" id="studentAnswerLabel"><b>Câu trả lời của học viên</b></label>
-        <textarea class="answer-input" id="studentAnswer" placeholder="Nhập câu trả lời bằng tiếng Đức tại đây..."></textarea>
+        <textarea class="answer-input" id="studentAnswer" placeholder="Nếu đã trả lời bằng miệng, bạn có thể để trống."></textarea>
         <div class="writing-note">Cách viết thay thế: ä = ae · ü = ue · ö = oe · ß = ss</div>
         <div class="modal-actions">
-          <button class="btn gold" id="revealBtn">✓ Antwort prüfen</button>
+          <button class="btn gold" id="revealBtn">Xem đáp án</button>
         </div>
         <div class="answer-box" id="answerBox">
           <div class="answer-label" id="answerLabel">Đáp án / tham khảo</div>
@@ -621,8 +628,8 @@
           <div class="user-answer-preview" id="userAnswerPreview"></div>
         </div>
         <div class="evaluation" id="evaluation">
-          <div class="auto-result" id="autoResult"></div>
-          <button class="btn primary" id="evaluationContinueBtn">Weiter</button>
+          <strong>Bạn tự đánh giá câu trả lời của mình thế nào?</strong>
+          <div class="choices"><button class="btn" id="yesBtn">✓ Đúng</button><button class="btn" id="noBtn">✕ Chưa đúng</button></div>
         </div>
       </div>
       <div id="specialTask" class="hidden">
@@ -663,8 +670,9 @@
       <button class="close-x" id="closeHelpBtn">✕</button>
     </div>
     <div class="modal-body" style="line-height:1.65">
-      <p><b>Câu mở:</b> Hệ thống tự động kiểm tra cấu trúc và các từ khóa trọng tâm, đồng thời chấp nhận nhiều phương án diễn đạt đúng.</p>
-      <p><b>Câu điền từ:</b> Học viên nên nhập cả câu hoàn chỉnh. Hệ thống sẽ tự động quyết định đúng hoặc chưa đúng.</p>
+      <p>Trả lời bằng miệng hoặc điền vào bài. Nhấn <b>Xem đáp án</b> để đối chiếu. Câu mở có thể có nhiều cách trả lời đúng.</p>
+      <p>Chọn <b>Đúng</b> để giữ ô và nhận 1 điểm. Chọn <b>Chưa đúng</b> để lùi về ô trống gần nhất. Trả lời đúng tại ô cuối để thắng.</p>
+      <p>Nếu ô đích có người, xúc xắc tự tung lại. Quân cờ được đi qua ô có người nhưng không dừng ở đó.</p>
       <p><b>Ô xúc xắc:</b> Không cần nhập đáp án. Người chơi giữ lượt và tung tiếp.</p>
       <p><b>Nhấp vào ô:</b> Bạn có thể mở lại một câu để xem hoặc luyện tập; thao tác này không ảnh hưởng đến vị trí quân cờ.</p>
     </div>
@@ -948,8 +956,6 @@
     const standardAnswer = document.getElementById("standardAnswer");
     const userAnswerPreview = document.getElementById("userAnswerPreview");
     const evaluation = document.getElementById("evaluation");
-    const autoResult = document.getElementById("autoResult");
-    const evaluationContinueBtn = document.getElementById("evaluationContinueBtn");
     const revealBtn = document.getElementById("revealBtn");
     const normalTask = document.getElementById("normalTask");
     const specialTask = document.getElementById("specialTask");
@@ -1053,33 +1059,52 @@
       rollBtn.disabled = true;
       turnName.textContent = "Chưa bắt đầu";
       statusEl.textContent = "Nhập tên người chơi để bắt đầu.";
+      diceEl.classList.remove("rolling");
       diceEl.textContent = "⚀";
       renderTokens();
       renderScores();
       highlightTarget(null);
     }
 
-    async function rollDice() {
+    function occupied(pos) {
+      return pos > 0 && state.players.some((p,i) => i !== state.active && p.pos === pos);
+    }
+
+    function rollDice() {
       if (!state.started || state.rolling || state.awaitingTask || state.gameOver) return;
+      const player = state.players[state.active];
+      const free = [1,2,3,4,5,6].filter(n => !occupied(Math.min(tasks.length,player.pos+n)));
+      if (!free.length) return;
       state.rolling = true;
       rollBtn.disabled = true;
       diceEl.classList.add("rolling");
       statusEl.textContent = `${state.players[state.active].name} đang tung xúc xắc...`;
       let ticks = 0;
       const timer = setInterval(() => {
+        if (player !== state.players[state.active]) return clearInterval(timer);
         const n = Math.floor(Math.random() * 6);
         diceEl.textContent = diceFaces[n];
         ticks++;
         if (ticks >= 12) {
           clearInterval(timer);
-          const result = Math.floor(Math.random() * 6) + 1;
+          let result = Math.floor(Math.random() * 6) + 1;
+          if (!free.includes(result)) {
+            diceEl.textContent = diceFaces[result-1];
+            statusEl.textContent = "Ô " + (player.pos+result) + " đã có người. Tự tung lại…";
+            setTimeout(() => {
+              if (player === state.players[state.active]) finishRoll(free[Math.floor(Math.random()*free.length)]);
+            },650);
+            return;
+          }
+          finishRoll(result);
+        }
+      },70);
+      function finishRoll(result) {
           state.lastRoll = result;
           diceEl.textContent = diceFaces[result - 1];
           diceEl.classList.remove("rolling");
-          state.rolling = false;
           movePlayer(result);
-        }
-      }, 70);
+      }
     }
 
     function movePlayer(steps) {
@@ -1089,18 +1114,20 @@
       statusEl.textContent = `${player.name} tung được ${steps} và di chuyển đến ô ${target}.`;
       let current = start;
       const mover = setInterval(() => {
+        if (player !== state.players[state.active]) return clearInterval(mover);
         if (current >= target) {
           clearInterval(mover);
           player.pos = target;
           renderTokens();
           const taskIndex = target - 1;
+          state.rolling = false;
           state.currentTaskIndex = taskIndex;
           state.awaitingTask = true;
           highlightTarget(taskIndex);
-          setTimeout(() => openTask(taskIndex, false), 250);
+          setTimeout(() => player === state.players[state.active] && openTask(taskIndex, false), 250);
           return;
         }
-        current++;
+        do { current++; } while (current < target && occupied(current));
         player.pos = current;
         renderTokens();
       }, 190);
@@ -1159,42 +1186,8 @@
       }
     }
 
-    function gradeFillBlanks(task) {
-      const config = getFillConfig(task);
-      const inputs = getBlankInputs();
-      if (!config || !inputs.length) return null;
-
-      let correctCount = 0;
-      const details = inputs.map((input, index) => {
-        const value = input.value.trim();
-        const accepted = config.answers[index] || [];
-        const isCorrect = Boolean(value) && accepted.some(answer => normalizeGerman(value) === normalizeGerman(answer));
-        input.classList.toggle("correct", isCorrect);
-        input.classList.toggle("wrong", !isCorrect);
-        input.setAttribute("aria-invalid", isCorrect ? "false" : "true");
-        if (isCorrect) correctCount += 1;
-        return { value, isCorrect, accepted };
-      });
-
-      return {
-        correct: correctCount === inputs.length,
-        correctCount,
-        total: inputs.length,
-        details,
-        message: correctCount === inputs.length
-          ? `Richtig! Alle ${inputs.length} Lücken sind korrekt.`
-          : `${correctCount}/${inputs.length} Lücken sind richtig. Richtige Antworten sind grün markiert.`
-      };
-    }
-
-    function formatFillAnswerPreview(result) {
-      return result.details.map((item, index) => {
-        const shown = item.value || "(leer)";
-        return `${index + 1}. ${shown} ${item.isCorrect ? "✓" : "✕"}`;
-      }).join("\n");
-    }
-
     function openTask(index, preview = false) {
+      if (preview && (state.rolling || state.awaitingTask || state.pendingMove)) return;
       const task = tasks[index];
       state.previewMode = preview;
       state.openTaskIndex = index;
@@ -1220,10 +1213,10 @@
       resetBlankFeedback();
       answerBox.classList.remove("visible", "incorrect");
       evaluation.classList.remove("visible");
-      autoResult.className = "auto-result";
-      autoResult.textContent = "";
+      studentAnswer.readOnly = false;
+      document.getElementById("closeTaskBtn").hidden = !preview;
       revealBtn.disabled = false;
-      revealBtn.textContent = "✓ Antwort prüfen";
+      revealBtn.textContent = "Xem đáp án";
       standardAnswer.textContent = task.answer;
       userAnswerPreview.textContent = "";
 
@@ -1243,224 +1236,27 @@
       if (!task.special) setTimeout(() => focusAnswerField(task), 120);
     }
 
-    function normalizeGerman(value) {
-      return String(value || "")
-        .toLowerCase()
-        .replace(/ä/g, "ae")
-        .replace(/ö/g, "oe")
-        .replace(/ü/g, "ue")
-        .replace(/ß/g, "ss")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[„“”]/g, '"')
-        .replace(/[^a-z0-9@.+?\-\s]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-    }
-
-    function includesAll(text, terms) {
-      return terms.every(term => text.includes(normalizeGerman(term)));
-    }
-
-    function includesAny(text, terms) {
-      return terms.some(term => text.includes(normalizeGerman(term)));
-    }
-
-    function countDistinctMatches(text, terms) {
-      return new Set(terms.filter(term => text.includes(normalizeGerman(term))).map(normalizeGerman)).size;
-    }
-
-    function hasOrderedTerms(text, groups) {
-      let cursor = 0;
-      for (const group of groups) {
-        const alternatives = Array.isArray(group) ? group : [group];
-        let best = -1;
-        for (const item of alternatives) {
-          const pos = text.indexOf(normalizeGerman(item), cursor);
-          if (pos !== -1 && (best === -1 || pos < best)) best = pos;
-        }
-        if (best === -1) return false;
-        cursor = best + 1;
-      }
-      return true;
-    }
-
-    function validateAnswer(task, rawAnswer) {
-      const text = normalizeGerman(rawAnswer);
-      const raw = String(rawAnswer || "").trim();
-      const source = Number(task.source);
-      if (!text) return { correct: false, message: "Bitte geben Sie zuerst eine Antwort ein." };
-
-      let correct = false;
-      switch (source) {
-        case 1: {
-          const introduction = includesAny(text, [
-            "das ist", "er heisst", "sie heisst", "sein name ist", "ihr name ist",
-            "mein mitspieler heisst", "meine mitspielerin heisst"
-          ]);
-          const extraInfo = includesAny(text, ["kommt aus", "wohnt in", "ist student", "ist schueler", "arbeitet als", "von beruf"]);
-          correct = introduction && (extraInfo || text.split(" ").length >= 3);
-          break;
-        }
-        case 2:
-          correct = includesAll(text.replace(/\s/g, ""), ["aufwiedersehen"]) && text.includes("kowalski");
-          break;
-        case 3:
-          correct = (includesAll(text, ["betty liest", "peter und markus lesen", "liest du"]) ||
-                    hasOrderedTerms(text, ["liest", "lesen", "liest"]));
-          break;
-        case 4:
-          correct = includesAll(text, ["faehrt", "arbeitet", "frei"]);
-          break;
-        case 6:
-          correct = includesAll(text, ["aerzte", "tage", "buecher"]);
-          break;
-        case 8:
-          correct = includesAll(text, ["hauptbahnhof", "zuege"]);
-          break;
-        case 10: {
-          const months = ["januar", "februar", "maerz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember"];
-          correct = hasOrderedTerms(text, months);
-          break;
-        }
-        case 11: {
-          const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
-          const directEmail = raw.split(/\s+/).some(part => emailPattern.test(part.replace(/[;,]$/, "")));
-          const spokenEmail = text.includes("punkt") && includesAny(text, ["aet", " at ", "at gmail", "at yahoo", "at outlook"]);
-          correct = directEmail || spokenEmail;
-          break;
-        }
-        case 12:
-          correct = [
-            ["27", "siebenundzwanzig"], ["30", "dreissig"],
-            ["33", "dreiunddreissig"], ["36", "sechsunddreissig"]
-          ].every(group => includesAny(text, group));
-          break;
-        case 13: {
-          const questionForm = /am\s+montag\s*\?/i.test(raw);
-          const statementForm = /am\s+montag\s*\./i.test(raw);
-          correct = questionForm && statementForm;
-          break;
-        }
-        case 14: {
-          const singleLetters = raw.match(/(?:^|[\s,;\-])([A-Za-zÄÖÜäöü])(?=$|[\s,;\.\-])/g) || [];
-          const compactLetters = text.replace(/[^a-z]/g, "");
-          correct = singleLetters.length >= 3 || (/[\s,;\-]/.test(raw) && compactLetters.length >= 4);
-          break;
-        }
-        case 16:
-          correct = text.includes("musik") && includesAny(text, ["hoert gern", "gern musik", "musik hoeren gern"]) &&
-                    text.includes("schwimm") && includesAny(text, ["nicht gern", "ungern"]);
-          break;
-        case 21: {
-          const languages = ["vietnamesisch", "deutsch", "englisch", "franzoesisch", "chinesisch", "japanisch", "koreanisch", "spanisch", "italienisch", "russisch", "thai", "thailaendisch"];
-          correct = includesAny(text, ["ich spreche", "ich kann"]) && includesAny(text, languages);
-          break;
-        }
-        case 22: {
-          const jobs = [
-            "arzt", "aerztin", "lehrer", "lehrerin", "journalist", "journalistin", "student", "studentin",
-            "schueler", "schuelerin", "ingenieur", "ingenieurin", "verkaeufer", "verkaeuferin", "friseur", "friseurin",
-            "architekt", "architektin", "sekretaer", "sekretaerin", "kellner", "kellnerin", "schauspieler", "schauspielerin",
-            "mechatroniker", "mechatronikerin", "taxifahrer", "taxifahrerin", "koch", "koechin", "fahrer", "fahrerin"
-          ];
-          correct = countDistinctMatches(text, jobs) >= 3;
-          break;
-        }
-        case 23:
-          correct = (includesAll(text, ["du sprichst", "ich heisse"]) &&
-                    includesAny(text, ["er ist", "sie ist", "es ist"]) &&
-                    includesAny(text, ["wir kommen", "sie kommen"])) ||
-                    /\bdu\b.*\bich\b.*\b(er|sie|es)\b.*\b(wir|sie)\b/.test(text);
-          break;
-        case 24:
-          correct = includesAll(text, ["deutsch", "englisch", "japanisch", "koreanisch"]);
-          break;
-        case 25:
-          correct = includesAll(text, ["ben", "singt", "super"]);
-          break;
-        case 26:
-          correct = includesAny(text, ["lara joggt", "lara laeuft", "sie joggt", "sie laeuft"]);
-          break;
-        case 27:
-          correct = includesAll(text, ["felix", "giehse", "hamburg", "taxifahrer"]);
-          break;
-        case 28:
-          correct = includesAny(text, ["kochen sie gern", "kochst du gern"]);
-          break;
-        case 30: {
-          const days = ["montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag"];
-          correct = hasOrderedTerms(text, days);
-          break;
-        }
-        case 31:
-          correct = includesAll(text, ["der bus", "das flugzeug", "die strassenbahn", "das fahrrad"]);
-          break;
-        case 33:
-          correct = includesAll(text, ["gehen wir", "mittwoch", "schwimmbad", "donnerstag", "cafe"]);
-          break;
-        default: {
-          const expected = normalizeGerman(task.answer);
-          correct = text === expected || expected.includes(text) || text.includes(expected);
-        }
-      }
-
-      return {
-        correct,
-        message: correct
-          ? "Richtig! Die Antwort erfüllt die Aufgabe."
-          : "Noch nicht richtig. Vergleichen Sie Ihre Antwort mit der Musterlösung."
-      };
-    }
-
     function revealAnswer() {
+      if (!taskDialog.open || revealBtn.disabled) return;
       const task = tasks[state.openTaskIndex];
-      if (!task) return;
-
-      const fillConfig = getFillConfig(task);
-      let result;
-      let answer;
-
-      if (fillConfig) {
-        const inputs = getBlankInputs();
-        if (!inputs.some(input => input.value.trim())) {
-          alert("Bitte füllen Sie zuerst mindestens eine Lücke aus.");
-          if (inputs[0]) inputs[0].focus();
-          return;
-        }
-        result = gradeFillBlanks(task);
-        answer = inputs.map(input => input.value.trim()).join(" | ");
-        userAnswerPreview.textContent = `Ihre Eingaben:\n${formatFillAnswerPreview(result)}`;
-      } else {
-        answer = studentAnswer.value.trim();
-        if (!answer) {
-          alert("Bitte geben Sie zuerst eine Antwort ein.");
-          studentAnswer.focus();
-          return;
-        }
-        result = validateAnswer(task, answer);
-        userAnswerPreview.textContent = `Ihre Antwort:\n${answer}`;
-      }
-
-      state.lastEvaluation = result.correct;
-      answerBox.classList.toggle("incorrect", !result.correct);
+      if (task.special) return;
+      const fields = getFillConfig(task) ? getBlankInputs() : [studentAnswer];
+      const values = fields.map(f => f.value.trim());
+      fields.forEach(f => f.readOnly = true);
+      userAnswerPreview.textContent = values.some(Boolean)
+        ? "Bạn đã viết:\n" + values.map(v => v || "___").join("  |  ") : "";
       answerBox.classList.add("visible");
-      autoResult.className = `auto-result ${result.correct ? "correct" : "wrong"}`;
-      autoResult.textContent = `${result.correct ? "✓" : "✕"} ${result.message}`;
       evaluation.classList.add("visible");
-      evaluationContinueBtn.textContent = state.previewMode ? "Schließen" : "Weiter";
       revealBtn.disabled = true;
-      revealBtn.textContent = result.correct ? "✓ Richtig" : "✕ Teilweise / noch nicht richtig";
-      evaluation.scrollIntoView({behavior:"smooth", block:"center"});
+      revealBtn.textContent = "Đã mở đáp án";
+      answerBox.scrollIntoView({block:"start"});
     }
 
-    function continueAfterEvaluation() {
-      if (state.lastEvaluation === null) return;
-      if (state.previewMode) {
-        taskDialog.close();
-        return;
-      }
-      resolveTask(state.lastEvaluation);
+    function decide(correct) {
+      if (!taskDialog.open || !evaluation.classList.contains("visible")) return;
+      evaluation.classList.remove("visible");
+      if (state.previewMode) {taskDialog.close(); return;}
+      resolveTask(correct);
     }
 
     function fieldLabel(position) {
@@ -1473,7 +1269,7 @@
       moveSubtitle.textContent = player.name;
       moveSummary.textContent = correct
         ? `${player.name} bleibt auf ${fieldLabel(toPos)}.`
-        : `${player.name} geht ein Feld zurück.`;
+        : `${player.name} geht zurück auf das nächste freie Feld.`;
       const samePosition = fromPos === toPos;
       moveTrack.classList.toggle("hidden", samePosition);
       moveFrom.textContent = fieldLabel(fromPos);
@@ -1502,7 +1298,8 @@
       }
       const player = state.players[state.active];
       const fromPos = player.pos;
-      const toPos = correct ? fromPos : Math.max(0, fromPos - 1);
+      let toPos = correct ? fromPos : Math.max(0, fromPos - 1);
+      while (occupied(toPos)) toPos--;
       if (correct) player.score += 1;
       player.pos = toPos;
       const finished = correct && toPos >= tasks.length;
@@ -1530,7 +1327,7 @@
       }
       const message = move.correct
         ? `${move.player.name} trả lời đúng và đang ở ô ${move.toPos}. Đến lượt người tiếp theo.`
-        : `${move.player.name} lùi về ô ${move.toPos}. Đến lượt người tiếp theo.`;
+        : `${move.player.name} lùi về ${move.toPos ? "ô " + move.toPos : "vạch xuất phát"}. Đến lượt người tiếp theo.`;
       nextTurn(message);
     }
 
@@ -1639,12 +1436,13 @@
     });
 
     revealBtn.addEventListener("click", revealAnswer);
-    evaluationContinueBtn.addEventListener("click", continueAfterEvaluation);
+    document.getElementById("yesBtn").addEventListener("click", () => decide(true));
+    document.getElementById("noBtn").addEventListener("click", () => decide(false));
     document.getElementById("specialContinueBtn").addEventListener("click", specialContinue);
     document.getElementById("moveContinueBtn").addEventListener("click", continueAfterMovement);
     document.getElementById("closeTaskBtn").addEventListener("click", () => {
       if (state.previewMode) taskDialog.close();
-      else alert("Bitte prüfen Sie zuerst die Antwort und klicken Sie dann auf Weiter.");
+      else alert("Hãy xem đáp án rồi tự đánh giá câu trả lời.");
     });
     document.getElementById("helpBtn").addEventListener("click", () => document.getElementById("helpDialog").showModal());
     document.getElementById("closeHelpBtn").addEventListener("click", () => document.getElementById("helpDialog").close());
